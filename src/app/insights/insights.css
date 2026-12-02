@@ -30,6 +30,8 @@
 .insight-card--featured .insight-card__body { align-self: center; padding: clamp(2rem, 4vw, 4rem); }
 .insight-card--featured h3 { font-size: clamp(2rem, 3vw, 3.5rem); }
 .insight-list { margin-bottom: 5rem; }
+.insight-list__heading h1 { margin: .2rem 0 .5rem; font-size: clamp(2.8rem, 5vw, 5rem); line-height: 1; letter-spacing: -.065em; }
+.insight-list__heading p:not(.insight-eyebrow) { color: var(--insight-muted); margin: 0; }
 .insight-search { display: grid; gap: .3rem; color: var(--insight-muted); font-size: .8rem; font-weight: 700; }
 .insight-search input { width: min(22rem, 80vw); min-height: 2.8rem; padding: .7rem 1rem; border: 1px solid #bec9db; border-radius: .7rem; background: white; color: var(--insight-ink); font: inherit; }
 .insight-filters { display: flex; gap: .5rem; flex-wrap: wrap; margin-bottom: 1.5rem; }
@@ -46,6 +48,16 @@
 .insights-cta div { display: flex; flex-wrap: wrap; gap: .7rem; margin-top: 1.5rem; }
 .insights-cta a { padding: .75rem 1rem; border: 1px solid #98b7ee; border-radius: 99px; font-weight: 700; }
 .insights-cta a:hover { background: var(--insight-blue); border-color: var(--insight-blue); }
+.insights-closing { position: relative; display: grid; grid-template-columns: minmax(12rem, .7fr) minmax(0, 1.3fr); align-items: center; gap: clamp(1rem, 5vw, 5rem); min-height: 25rem; padding: clamp(2rem, 5vw, 4rem); overflow: hidden; border-radius: 1.5rem; color: #fff; background: radial-gradient(circle at 20% 18%, rgba(93,153,255,.42), transparent 38%), linear-gradient(125deg, #071d46 3%, #1558f0 65%, #102344 100%); box-shadow: 0 22px 55px rgba(14,52,115,.18); }
+.insights-closing::after { content: ""; position: absolute; width: 28rem; height: 28rem; right: -10rem; bottom: -20rem; border: 1px solid rgba(255,255,255,.15); border-radius: 50%; pointer-events: none; }
+.insights-closing__motif { color: rgba(255,255,255,.14); font-size: clamp(13rem, 25vw, 26rem); font-weight: 900; letter-spacing: -.15em; line-height: .75; user-select: none; }
+.insights-closing__content { position: relative; z-index: 1; }
+.insights-closing .insight-eyebrow { color: #ffe17c; }
+.insights-closing h2 { margin: .5rem 0 1rem; font-size: clamp(3rem, 6vw, 6rem); line-height: 1; letter-spacing: -.07em; }
+.insights-closing__content > p:not(.insight-eyebrow) { max-width: 38rem; color: #e5ecfc; font-size: clamp(1rem, 1.6vw, 1.25rem); }
+.insights-closing nav { display: flex; flex-wrap: wrap; gap: .7rem; margin-top: 2rem; }
+.insights-closing a { display: inline-flex; align-items: center; min-height: 2.9rem; padding: .7rem 1rem; border: 1px solid rgba(255,255,255,.55); border-radius: 99px; font-weight: 700; transition: background .2s, border-color .2s; }
+.insights-closing a:hover { background: #fff; border-color: #fff; color: #102344; }
 .insight-article__header { max-width: 58rem; margin: 4rem auto 2rem; }
 .insight-article__header h1 { margin: .8rem 0; font-size: clamp(3rem, 6vw, 5.7rem); letter-spacing: -.07em; line-height: 1.04; }
 .insight-article__header > p { color: var(--insight-muted); font-size: 1.3rem; }
@@ -65,4 +77,5 @@
 .insights-page a:focus-visible, .insights-page button:focus-visible, .insights-page input:focus-visible { outline: 3px solid #f5b800; outline-offset: 3px; }
 @media(max-width:900px) { .insight-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } .insight-article__layout { grid-template-columns: 1fr; } .insight-toc { position: static; } }
 @media(max-width:700px) { .insights-shell { width: min(100% - 2rem, 1380px); } .insights-hero { min-height: 18rem; margin-bottom: 3rem; } .insights-hero__motif { display: none; } .insight-card--featured { grid-template-columns: 1fr; } .insight-cards { grid-template-columns: 1fr; } .insight-list__heading { align-items: start; flex-direction: column; } .insight-search, .insight-search input { width: 100%; } }
+@media(max-width:700px) { .insights-closing { grid-template-columns: 1fr; gap: 0; } .insights-closing__motif { font-size: 12rem; line-height: .55; } .insights-closing nav { flex-direction: column; align-items: stretch; } .insights-closing a { justify-content: center; } }
 @media(prefers-reduced-motion:reduce) { .insight-card__image img { transition: none; } }

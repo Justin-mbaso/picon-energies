@@ -14,6 +14,8 @@ The public Insights pages read articles from `content/insights` and categories f
 
 Editors open `/admin` and select **Editorial Overview** for the Picon Insights Studio. Create an article as Draft, add a category, excerpt, cover alt text, body and SEO information, then set a valid publication date and change status to Published. TinaCloud writes the change to the selected GitHub branch. The corresponding Netlify build must complete before the new article is visible in the deployed site's static output. For a future publication date, trigger a new deployment once the date is reached.
 
+The Studio now has All Articles, Drafts and Published views with title search, category filtering and date sorting. **Write New Article** opens Tina's native document form; **Media Library** opens Tina's native media manager. After saving an article, return to the Studio and refresh to use **Preview saved**. This preview stays inside the authenticated Tina screen and uses the public article styles. It shows the last saved record, not unsaved form edits. **View live** is offered only for published articles; a public draft URL remains unavailable.
+
 The Studio uses TinaCMS's screen extension. It has no separate login and no public dashboard route. The draft record in this branch is only for testing and should remain a draft.
 
 ## Local checks

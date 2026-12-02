@@ -32,5 +32,39 @@
 .picon-studio__activity .draft { color: #815700; }
 .picon-studio__activity .published { color: #12613b; }
 .picon-studio__panel ol { padding-left: 1.3rem; line-height: 1.8; }
+.studio-header-actions { display: flex; flex-wrap: wrap; gap: .7rem; align-items: center; }
+.studio-header-actions a, .studio-list-header a { display: inline-flex; align-items: center; min-height: 2.8rem; padding: .65rem 1rem; border-radius: .6rem; }
+.picon-studio .studio-primary { background: #1558f0; color: white; }
+.studio-nav { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; padding: .4rem; margin-bottom: 1.5rem; border: 1px solid var(--line); border-radius: .8rem; background: white; }
+.studio-nav button, .studio-nav a { min-height: 2.6rem; padding: .6rem .8rem; border: 0; border-radius: .5rem; background: transparent; color: var(--ink); font: inherit; font-size: .88rem; font-weight: 700; cursor: pointer; }
+.studio-nav button[aria-current=page] { background: #eaf1ff; color: #1558f0; }
+.studio-nav button:hover, .studio-nav a:hover { background: #f0f4fa; text-decoration: none; }
+.studio-list-header { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 1.3rem; }
+.studio-filters { display: flex; flex-wrap: wrap; gap: .75rem; margin-bottom: 1rem; }
+.studio-filters label { display: grid; gap: .3rem; min-width: 12rem; color: #50617c; font-size: .82rem; font-weight: 700; }
+.studio-filters input, .studio-filters select { min-height: 2.8rem; padding: .5rem .75rem; border: 1px solid #b9c8df; border-radius: .5rem; background: white; color: var(--ink); font: inherit; }
+.studio-table-wrap { overflow-x: auto; }
+.studio-table-wrap table { width: 100%; border-collapse: collapse; min-width: 42rem; text-align: left; }
+.studio-table-wrap th, .studio-table-wrap td { padding: .9rem .5rem; border-bottom: 1px solid var(--line); font-size: .88rem; }
+.studio-table-wrap th { color: #50617c; font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; }
+.studio-table-wrap td a { display: inline-block; margin-right: .65rem; }
+.studio-table-wrap td span { padding: .25rem .5rem; border-radius: 99px; font-size: .75rem; }
+.studio-table-wrap .published { background: #e5f5ed; color: #12613b; }
+.studio-table-wrap .draft { background: #fff4d8; color: #815700; }
+.studio-empty { padding: 2rem; border: 1px dashed #b9c8df; border-radius: .7rem; }
+.studio-empty button { border: 0; background: none; color: #1558f0; font: inherit; font-weight: 700; cursor: pointer; }
+.studio-quick-actions { display: grid; gap: .7rem; margin-top: 1rem; }
+.studio-quick-actions a { padding: .55rem .75rem; border-radius: .5rem; background: #eef3ff; }
+.picon-studio button:not(.studio-nav button) { cursor: pointer; }
+.picon-studio__articles button, .studio-table-wrap button { padding: .2rem .35rem; margin-left: .3rem; border: 0; background: none; color: #1558f0; font: inherit; font-size: .82rem; font-weight: 700; }
+.studio-preview { margin: 0 0 1.5rem; overflow: hidden; border: 1px solid var(--line); border-radius: 1rem; background: white; }
+.studio-preview__toolbar { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 1rem 1.5rem; border-bottom: 1px solid var(--line); }
+.studio-preview__toolbar p { margin: .2rem 0 0; font-size: .83rem; }
+.studio-preview__toolbar button { min-height: 2.5rem; padding: .5rem .8rem; border: 1px solid var(--line); border-radius: .5rem; background: #eef3ff; color: var(--ink); font: inherit; }
+.studio-preview .insights-page { padding: 1rem 0 4rem; }
+.studio-preview .insight-article__header { margin-top: 3rem; }
+.studio-preview__cover { height: clamp(14rem, 35vw, 26rem); margin: 2rem auto 3rem; border-radius: .8rem; background: #dbe6f9 center / cover no-repeat; }
+.studio-preview .insight-prose { max-width: 48rem; margin: auto; }
 @media(max-width:850px) { .picon-studio__header, .picon-studio__grid, .picon-studio__activity { grid-template-columns: 1fr; } .picon-studio__stats, .picon-studio__actions { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media(max-width:500px) { .picon-studio__stats, .picon-studio__actions { grid-template-columns: 1fr; } }
+@media(max-width:600px) { .studio-list-header, .studio-header-actions { align-items: stretch; flex-direction: column; } .studio-filters label { width: 100%; } .studio-nav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); } }
