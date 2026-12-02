@@ -1,5 +1,6 @@
 import { defineConfig } from "tinacms";
 import { Studio } from "./studio";
+import { openEditorialHome } from "./studio-helpers";
 
 export default defineConfig({
   branch: process.env.NEXT_PUBLIC_TINA_BRANCH || process.env.HEAD || "feature/picon-insights-cms",
@@ -9,6 +10,7 @@ export default defineConfig({
   media: { tina: { publicFolder: "public", mediaRoot: "uploads/insights" } },
   cmsCallback: (cms) => {
     cms.screens.add({ __type: "screen", name: "Editorial Overview", layout: "fullscreen", navCategory: "Dashboard", Icon: () => "✦", Component: Studio });
+    if (typeof window !== "undefined") openEditorialHome(window.location);
     return cms;
   },
   schema: { collections: [
