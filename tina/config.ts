@@ -2,7 +2,7 @@ import { defineConfig } from "tinacms";
 import { Studio } from "./studio";
 
 export default defineConfig({
-  branch: process.env.NEXT_PUBLIC_TINA_BRANCH || process.env.HEAD || "master",
+  branch: process.env.NEXT_PUBLIC_TINA_BRANCH || process.env.HEAD || "feature/picon-insights-cms",
   clientId: process.env.NEXT_PUBLIC_TINA_CLIENT_ID || null,
   token: process.env.TINA_TOKEN || null,
   build: { outputFolder: "admin", publicFolder: "public" },
