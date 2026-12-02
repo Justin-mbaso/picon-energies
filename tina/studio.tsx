@@ -1,13 +1,19 @@
 import { useCallback, useEffect, useState } from "react";
 import { useCMS } from "tinacms";
 import { TinaMarkdown } from "tinacms/dist/rich-text";
-import "../src/app/insights/insights.css";
-import "./studio.css";
 
 type StudioArticle = { title?: string; slug?: string; excerpt?: string; coverImage?: string; imageAlt?: string; author?: string; body?: Parameters<typeof TinaMarkdown>[0]["content"]; status?: string; featured?: boolean; publishedDate?: string; updatedDate?: string; category?: { name?: string; slug?: string }; _sys?: { filename?: string } };
 type StudioData = { articleConnection?: { totalCount?: number; edges?: { node?: StudioArticle }[] }; publishedConnection?: { totalCount?: number }; categoryConnection?: { totalCount?: number; edges?: { node?: { name?: string; slug?: string } }[] } };
 
 export function Studio() {
+  useEffect(() => {
+    const stylesheet = document.createElement("link");
+    stylesheet.rel = "stylesheet";
+    stylesheet.href = "/picon-studio.css";
+    stylesheet.dataset.piconStudio = "";
+    document.head.append(stylesheet);
+    return () => stylesheet.remove();
+  }, []);
   const cms = useCMS();
   const [data, setData] = useState<StudioData | null>(null);
   const [error, setError] = useState("");
