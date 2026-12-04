@@ -13,6 +13,7 @@ export const footerExploreLinks = [
 
 export const footerCompanyLinks = [
   { label: "About", href: "/about" },
+  { label: "Insights", href: "/insights" },
   { label: "Contact", href: "/contact?intent=enquiry" },
   { label: "Partner With Picon", href: "/contact?intent=partnership" },
 ] as const;

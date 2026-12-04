@@ -40,3 +40,7 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Tina generated admin assets
+/public/admin/
+/tina/__generated__/
