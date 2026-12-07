@@ -37,8 +37,8 @@ export function productPrice(catalog: Catalog, productId: string, now = new Date
   return price&&customerPrice?{...price,...customerPrice}:null;
 }
 /** Recent public observations; recommendation eligibility separately requires a current in-stock offer. */
-export function observedProductPrice(catalog: Catalog, productId: string, now = new Date()) {
-  const observations = catalog.offers.filter((o) => o.productId === productId && o.identity === "verified" && o.condition === "new" && o.priceBasis === "materials" && o.currency === "NGN" && o.priceNgn !== null && o.priceNgn > 0 && isCurrent(o, now));
+export function observedProductPrice(catalog: Catalog, productId: string, now = new Date(), allowHistorical = false) {
+  const observations = catalog.offers.filter((o) => o.productId === productId && o.identity === "verified" && o.condition === "new" && o.priceBasis === "materials" && o.currency === "NGN" && o.priceNgn !== null && o.priceNgn > 0 && (isCurrent(o, now) || allowHistorical && Number.isFinite(Date.parse(o.retrievedAt)) && Date.parse(o.retrievedAt) <= now.getTime() + 300_000));
   // The same public URL can be imported more than once. Keep distinct current
   // listings from one supplier, but do not count duplicate copies twice.
   const unique = new Map<string, Offer>();
@@ -75,12 +75,14 @@ export function capacityPriceBenchmark(catalog: Catalog, kind: "inverter" | "bat
       comparableProducts=comparableProducts.filter((p)=>p.kind==="panel"&&p.specs.technology?.toLowerCase()===commonClass);
     }
   }
-  const points = comparableProducts.flatMap((product) => {
+  const collectPoints = (allowHistorical: boolean) => comparableProducts.flatMap((product) => {
     const size = capacity(product);
-    const price = observedProductPrice(catalog, product.id, now);
+    const price = observedProductPrice(catalog, product.id, now, allowHistorical);
     if (!size || !price) return [];
     return price.offers.map((offer) => ({ product, size, rate: offer.priceNgn! / size, offer }));
   });
+  const currentPoints = collectPoints(false);
+  const points = currentPoints.length ? currentPoints : collectPoints(true);
   if (!points.length) return null;
   const rates = points.map((p) => p.rate);
   const lowRate=Math.min(...rates),highRate=Math.max(...rates);
@@ -88,10 +90,10 @@ export function capacityPriceBenchmark(catalog: Catalog, kind: "inverter" | "bat
   if(!referencePool.length&&targetCapacity!==undefined)referencePool.push(...points.toSorted((a,b)=>b.size-a.size||a.rate-b.rate));
   const referenceProductId=referencePool[0].product.id;
   const reference = points.filter((p)=>p.product.id===referenceProductId).sort((a, b) => Date.parse(b.offer.retrievedAt) - Date.parse(a.offer.retrievedAt))[0];
-  return { lowRate, highRate, referenceProduct: reference.product, referenceSize: reference.size,
+  return { lowRate, highRate, historical: currentPoints.length === 0, referenceProduct: reference.product, referenceSize: reference.size,
     referencePrice: reference.offer.priceNgn!, referenceDate: new Date(Math.max(...points.map((p)=>Date.parse(p.offer.retrievedAt)))).toISOString().slice(0,10),
     statistic: "supplier_range", sampleCount: rates.length,
-    evidence: points.map(({ product, offer }) => ({ model: product.model, source: offer.url, observedAt: offer.retrievedAt, valueNgn: offer.priceNgn, stock: offer.stock })) };
+    evidence: points.map(({ product, offer }) => ({ model: product.model, supplier: offer.supplier, source: offer.url, observedAt: offer.retrievedAt, currency: offer.currency, valueNgn: offer.priceNgn!, stock: offer.stock })) };
 }
 export function priceBillOfMaterials(catalog: Catalog, lines: { productId: string; quantity: number }[], now = new Date()) {
   if (!lines.length || new Set(lines.map((l) => l.productId)).size !== lines.length) return null;

@@ -62,16 +62,18 @@ function OptionCard({option,selected,onSelect}:{option:CustomerOption;selected:b
       <h5>{option.equipment.length===1 && option.equipment[0].role==="unit" ? "Recommended equipment" : "Equipment included"}</h5>
       <ul>{option.equipment.map((item)=><li key={`${item.role}-${item.model}`}>
         <div className="sc-equipment-copy"><span className="sc-equipment-role">{roleLabels[item.role]}</span><strong>{item.manufacturer} {item.model}</strong><small>{item.quantity} {item.quantity===1 ? "unit" : "units"}{item.capacity ? ` · ${item.capacity}` : ""}{item.unitPrice && option.equipment!.length>1 ? ` · ${formatRange(item.unitPrice.low,item.unitPrice.high)} each` : ""}</small></div>
-        {option.equipment!.length>1 && <b>{item.linePrice ? formatRange(item.linePrice.low,item.linePrice.high) : "Price confirmed after assessment"}</b>}
+        {option.equipment!.length>1 && <b>{item.linePrice ? formatRange(item.linePrice.low,item.linePrice.high) : "No usable price evidence"}</b>}
       </li>)}</ul>
     </section> : null}
     {option.solarCharging && <p className="sc-portable-solar-note">Want to recharge using sunlight? Compatible solar panels can be added to this power station and quoted separately by Picon.</p>}
     <p className="sc-small">{option.runtimeNote}</p>
     <p className="sc-system-distinction">{option.distinction}</p>
-    <div className="sc-system-price"><span>{option.priceMethod==="capacity_market_benchmark" ? "Estimated core equipment cost" : "Estimated equipment price"}</span><strong>{option.price ? formatRange(option.price.low,option.price.high) : "Confirmed after assessment"}</strong></div>
+    <div className="sc-system-price"><span>{option.priceMethod==="capacity_market_benchmark" ? "Estimated core equipment cost" : "Estimated equipment price"}</span><strong>{option.price ? formatRange(option.price.low,option.price.high) : "Indicative price unavailable"}</strong>{!option.price && option.priceMissing?.length ? <span>Missing verified price: {option.priceMissing.join(", ")}</span> : null}</div>
+    {option.priceHistoricalNotice && <p className="sc-small">{option.priceHistoricalNotice}</p>}
     <details className="sc-option-details"><summary>System specifications</summary><dl>{option.specifications.map((s)=><div key={s.label}><dt>{s.label}</dt><dd>{s.value}</dd></div>)}</dl></details>
     <details className="sc-option-details"><summary>Price information</summary>
       <p>{option.priceNote ?? (option.price ? `Based on supplier observations dated within seven days. Reference date: ${option.price.referenceDate}.` : "A current equipment price is not available for this option. Picon will confirm it during your assessment.")}</p>
+      {option.priceEvidence?.length ? <ul>{option.priceEvidence.map((evidence)=><li key={`${evidence.role}-${evidence.source}-${evidence.observedAt}`}>{roleLabels[evidence.role]}: {evidence.model} · {evidence.supplier} · {evidence.currency} {naira(evidence.valueNgn)} observed {evidence.observedAt.slice(0,10)} · <a href={evidence.source} target="_blank" rel="noopener noreferrer">Supplier listing</a></li>)}</ul> : null}
       {option.price && <p>Reference date: {option.price.referenceDate}.</p>}
       <p>Equipment prices may change due to market fluctuations. Final pricing will be confirmed by Picon.</p>
     </details>

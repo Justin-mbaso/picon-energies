@@ -31,7 +31,8 @@ test("5.68 kW scenario returns a custom-sized, capacity-priced recommendation wi
   assert.doesNotMatch(markup,/Let’s find the right fit together|526,830|630,000|incomplete materials/i);
   assert.match(markup,/Request a Solar Assessment/);
   assert.match(markup,/property, installation requirements, equipment arrangement and site-specific needs before confirming the project cost/);
-  assert.doesNotMatch(markup,/SolarVillage|Sygnite|deye-6k-og|research-offer|https:/i);
+  assert.doesNotMatch(markup,/SolarVillage|Sygnite|deye-6k-og|research-offer/i);
+  assert.match(markup,/Supplier listing/);
 });
 
 test("Scenario A retains the two existing portable recommendations after the delta merge",()=>{

@@ -33,12 +33,18 @@ export function allCategories(): InsightCategory[] {
 
 export function allArticles(): InsightArticle[] {
   if (!fs.existsSync(articlesRoot)) return [];
-  return fs.readdirSync(articlesRoot).filter((file) => /\.mdx?$/.test(file)).flatMap((file) => {
+  function articleFiles(directory: string): string[] {
+    return fs.readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
+      const file = path.join(directory, entry.name);
+      return entry.isDirectory() ? articleFiles(file) : entry.isFile() && /\.mdx?$/.test(entry.name) ? [file] : [];
+    });
+  }
+  return articleFiles(articlesRoot).sort().flatMap((file) => {
     try {
-      const parsed = matter(fs.readFileSync(path.join(articlesRoot, file), "utf8"));
+      const parsed = matter(fs.readFileSync(file, "utf8"));
       const data = parsed.data;
-      const slug = String(data.slug || file.replace(/\.mdx?$/, ""));
-      if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) || typeof data.title !== "string") return [];
+      const slug = String(data.slug || path.basename(file).replace(/\.mdx?$/, ""));
+      if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) || typeof data.title !== "string" || !data.title.trim()) return [];
       return [{
         slug, title: data.title, excerpt: String(data.excerpt || ""),
         coverImage: data.coverImage || undefined, imageAlt: data.imageAlt || undefined,
@@ -55,11 +61,17 @@ export function allArticles(): InsightArticle[] {
 }
 
 export function publishedArticles(now = new Date()): InsightArticle[] {
-  return allArticles().filter((article) => article.status === "Published" &&
+  const categories = new Set(allCategories().map((category) => category.slug));
+  const eligible = allArticles().filter((article) => article.status === "Published" &&
+    article.excerpt.trim() && article.body.trim() &&
     article.publishedDate && !Number.isNaN(Date.parse(article.publishedDate)) &&
     new Date(article.publishedDate) <= now &&
-    allCategories().some((category) => category.slug === article.category)
-  ).sort((a, b) => Date.parse(b.publishedDate!) - Date.parse(a.publishedDate!));
+    categories.has(article.category));
+  const slugCounts = new Map<string, number>();
+  for (const article of eligible) slugCounts.set(article.slug, (slugCounts.get(article.slug) || 0) + 1);
+  for (const [slug, count] of slugCounts) if (count > 1) console.warn(`[insights] Excluding duplicate published slug: ${slug}`);
+  return eligible.filter((article) => slugCounts.get(article.slug) === 1)
+    .sort((a, b) => Date.parse(b.publishedDate!) - Date.parse(a.publishedDate!));
 }
 
 export function publicArticle(slug: string) {
