@@ -63,7 +63,8 @@
 .insight-article__header > p { color: var(--insight-muted); font-size: 1.3rem; }
 .insight-article__cover { position: relative; height: clamp(18rem, 50vw, 38rem); margin: 2rem 0 4rem; overflow: hidden; border-radius: 1.2rem; background: #dbe6f9; }
 .insight-article__cover img { object-fit: cover; }
-.insight-article__layout { display: grid; grid-template-columns: minmax(0, 13rem) minmax(0, 48rem); justify-content: center; gap: clamp(2rem, 4vw, 5rem); }
+.insight-article__layout { display: grid; grid-template-columns: minmax(0, 1fr); width: min(100%, 48rem); margin-inline: auto; gap: clamp(2rem, 4vw, 5rem); }
+.insight-article__layout--with-toc { grid-template-columns: minmax(0, 13rem) minmax(0, 48rem); width: 100%; justify-content: center; }
 .insight-prose { min-width: 0; font-size: 1.08rem; line-height: 1.8; }
 .insight-prose h2, .insight-prose h3 { margin-top: 2.5rem; letter-spacing: -.035em; line-height: 1.2; }
 .insight-prose blockquote { margin: 2rem 0; padding: .4rem 1.5rem; border-left: 4px solid var(--insight-blue); background: #edf3fd; }
@@ -75,7 +76,7 @@
 .insight-toc li { margin: .65rem 0; }
 .insight-related { margin: 5rem 0; }
 .insights-page a:focus-visible, .insights-page button:focus-visible, .insights-page input:focus-visible { outline: 3px solid #f5b800; outline-offset: 3px; }
-@media(max-width:900px) { .insight-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } .insight-article__layout { grid-template-columns: 1fr; } .insight-toc { position: static; } }
+@media(max-width:900px) { .insight-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } .insight-article__layout--with-toc { grid-template-columns: minmax(0, 1fr); } .insight-toc { position: static; } }
 @media(max-width:700px) { .insights-shell { width: min(100% - 2rem, 1380px); } .insights-hero { min-height: 18rem; margin-bottom: 3rem; } .insights-hero__motif { display: none; } .insight-card--featured { grid-template-columns: 1fr; } .insight-cards { grid-template-columns: 1fr; } .insight-list__heading { align-items: start; flex-direction: column; } .insight-search, .insight-search input { width: 100%; } }
 @media(max-width:700px) { .insights-closing { grid-template-columns: 1fr; gap: 0; } .insights-closing__motif { font-size: 12rem; line-height: .55; } .insights-closing nav { flex-direction: column; align-items: stretch; } .insights-closing a { justify-content: center; } }
 @media(prefers-reduced-motion:reduce) { .insight-card__image img { transition: none; } }

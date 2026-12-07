@@ -17,7 +17,22 @@ const categoriesRoot = path.join(contentRoot, "insight-categories");
 
 export function siteUrl() {
   const configured = process.env.NEXT_PUBLIC_SITE_URL;
-  return (configured || "https://piconenergies.com.ng").replace(/\/$/, "");
+  const fallback = "https://piconenergies.com.ng";
+  if (!configured) return fallback;
+  try {
+    const url = new URL(configured);
+    if (url.protocol === "http:" || url.protocol === "https:") return url.origin;
+  } catch { /* Invalid URL; use the canonical origin below. */ }
+  console.warn("[insights] Invalid NEXT_PUBLIC_SITE_URL; using canonical fallback.");
+  return fallback;
+}
+
+export function articleOutline(body: string) {
+  const headings = [...body.matchAll(/^##\s+(.+)$/gm)].map((match) => ({
+    title: match[1],
+    id: match[1].toLowerCase().replace(/[^a-z0-9\s-]/g, "").trim().replace(/\s+/g, "-"),
+  }));
+  return { headings, showToc: headings.length > 1 };
 }
 
 export function allCategories(): InsightCategory[] {
