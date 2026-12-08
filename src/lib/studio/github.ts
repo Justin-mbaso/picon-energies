@@ -3,6 +3,7 @@ import { createSign, randomUUID } from "node:crypto";
 import { articleFromBlob, parseArticle, serializeArticle, validArticlePath, validateArticle, type StudioArticle } from "./article";
 import { articleVersionError, imageExtension, validImageBytes } from "./policies";
 import type { SyncStage } from "./sync-diagnostics";
+import { parseGithubAppKey } from "./jwt-key";
 export { imageExtension } from "./policies";
 
 const owner = "Justin-mbaso";
@@ -14,20 +15,22 @@ export const githubConfigured = () => Boolean(process.env.GITHUB_APP_ID && proce
 export class StudioError extends Error {
   constructor(public code: string, public status = 400) { super(code); }
 }
-function jwt() {
-  const key = process.env.GITHUB_APP_PRIVATE_KEY?.replace(/\\n/g, "\n");
+function jwt(markStage?: (stage: SyncStage) => void) {
+  const key = process.env.GITHUB_APP_PRIVATE_KEY;
   if (!key || !process.env.GITHUB_APP_ID) throw new StudioError("github_not_configured", 503);
+  markStage?.("private_key_parse");
+  const privateKey = parseGithubAppKey(key);
+  markStage?.("jwt_sign");
   const now = Math.floor(Date.now() / 1000);
   const header = Buffer.from(JSON.stringify({ alg: "RS256", typ: "JWT" })).toString("base64url");
   const payload = Buffer.from(JSON.stringify({ iat: now - 60, exp: now + 540, iss: process.env.GITHUB_APP_ID })).toString("base64url");
   const input = `${header}.${payload}`;
   const signer = createSign("RSA-SHA256"); signer.update(input); signer.end();
-  return `${input}.${signer.sign(key).toString("base64url")}`;
+  return `${input}.${signer.sign(privateKey).toString("base64url")}`;
 }
 export async function installationToken(markStage?: (stage: SyncStage) => void) {
-  markStage?.("jwt_sign");
   if (!githubConfigured()) throw new StudioError("github_not_configured", 503);
-  const appJwt = jwt();
+  const appJwt = jwt(markStage);
   markStage?.("installation_token");
   const response = await fetch(`https://api.github.com/app/installations/${process.env.GITHUB_APP_INSTALLATION_ID}/access_tokens`, {
     method: "POST", headers: { Authorization: `Bearer ${appJwt}`, Accept: "application/vnd.github+json", "User-Agent": "Picon-Content-Studio", "X-GitHub-Api-Version": "2022-11-28" },

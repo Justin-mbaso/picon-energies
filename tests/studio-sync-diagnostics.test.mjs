@@ -9,6 +9,14 @@ test("sync diagnostics identify a JWT signing failure without exposing the excep
   assert.doesNotMatch(JSON.stringify(diagnostic), /private key and token must never appear/);
 });
 
+test("private-key parsing reports only a safe Node error code", () => {
+  const failure = Object.assign(new Error("secret key contents"), { code: "ERR_OSSL_UNSUPPORTED" });
+  const diagnostic = syncFailureDiagnostic(failure, "private_key_parse", "request-5");
+  assert.deepEqual(diagnostic, { requestId: "request-5", stage: "private_key_parse", errorClass: "Error", category: "crypto", nodeCode: "ERR_OSSL_UNSUPPORTED" });
+  assert.doesNotMatch(JSON.stringify(diagnostic), /secret key contents/);
+  assert.equal("nodeCode" in syncFailureDiagnostic(Object.assign(new Error("secret"), { code: "secret-value" }), "jwt_sign", "request-6"), false);
+});
+
 test("sync diagnostics distinguish category parsing and handled GitHub failures", () => {
   assert.deepEqual(syncFailureDiagnostic(new SyntaxError("sensitive category body"), "category_blobs", "request-2"), {
     requestId: "request-2", stage: "category_blobs", errorClass: "SyntaxError", category: "invalid_data",
