@@ -1,26 +1,40 @@
 import { NextResponse } from "next/server";
+import { randomUUID } from "node:crypto";
 import { currentEditor, sameOrigin } from "@/lib/studio/auth";
 import { articleCommitSha, branchHead, imageExtension, installationToken, getArticle, listContent, saveArticle, StudioError, type PendingImage } from "@/lib/studio/github";
 import { type StudioArticle } from "@/lib/studio/article";
+import { syncFailureDiagnostic, type SyncStage } from "@/lib/studio/sync-diagnostics";
 export const runtime = "nodejs";
 const privateHeaders = { "Cache-Control": "no-store" };
-function failure(error: unknown) {
+function failure(error: unknown, diagnostic?: { requestId: string; stage: SyncStage }) {
   const code = error instanceof StudioError ? error.code : error instanceof Error && /^[a-z_]+$/.test(error.message) ? error.message : "studio_request_failed";
   const status = error instanceof StudioError ? error.status : ["article_invalid", "category_invalid", "publication_date_invalid", "image_invalid", "image_alt_required", "article_too_large"].includes(code) ? 400 : 500;
-  return NextResponse.json({ error: code }, { status, headers: privateHeaders });
+  return NextResponse.json({ error: code, ...(diagnostic && { diagnostic }) }, { status, headers: privateHeaders });
 }
 export async function GET(request: Request) {
-  if (!await currentEditor()) return NextResponse.json({ error: "unauthorized" }, { status: 401, headers: privateHeaders });
+  const requestId = randomUUID();
+  let stage: SyncStage = "session";
+  let authenticated = false;
+  const markStage = (next: SyncStage) => { stage = next; };
   try {
-    const token = await installationToken(); const path = new URL(request.url).searchParams.get("path");
+    if (!await currentEditor()) return NextResponse.json({ error: "unauthorized" }, { status: 401, headers: privateHeaders });
+    authenticated = true;
+    const token = await installationToken(markStage); const path = new URL(request.url).searchParams.get("path");
     if (path) {
+      markStage("branch_ref");
       const commitSha = await branchHead(token);
       const article = await getArticle(token, path, commitSha);
       const publishedCommitSha = article.article.status === "Published" ? await articleCommitSha(token, path, commitSha) : null;
+      markStage("response_assembly");
       return NextResponse.json({ ...article, commitSha: publishedCommitSha }, { headers: privateHeaders });
     }
-    return NextResponse.json(await listContent(token), { headers: privateHeaders });
-  } catch (error) { return failure(error); }
+    const listing = await listContent(token, markStage);
+    markStage("response_assembly");
+    return NextResponse.json(listing, { headers: privateHeaders });
+  } catch (error) {
+    console.error("studio_content_sync_failed", syncFailureDiagnostic(error, stage, requestId));
+    return failure(error, authenticated ? { requestId, stage } : undefined);
+  }
 }
 export async function POST(request: Request) {
   if (!await currentEditor()) return NextResponse.json({ error: "unauthorized" }, { status: 401, headers: privateHeaders });
