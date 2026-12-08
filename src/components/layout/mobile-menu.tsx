@@ -43,6 +43,7 @@ export function MobileMenu() {
           <li><Link href="/#capabilities">Solutions</Link></li>
           <li><Link href="/#ev-lite">EV Lite</Link></li>
           <li><Link href="/about">About</Link></li>
+          <li><Link href="/insights">Insights</Link></li>
           <li><Link href="/#contact-frame">Contact</Link></li>
         </ul>
       </nav>

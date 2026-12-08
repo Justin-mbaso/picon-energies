@@ -6,7 +6,7 @@ import { join } from "node:path";
 // Also installs the native TypeScript resolution hook used by the offline importer.
 import { parseCsv, applyReviewedOffers, importCatalog } from "../scripts/solar-catalog-import.mjs";
 const { validateCatalog, exactModelMatches } = await import("../src/lib/solar-catalog/catalog-validation.ts");
-const { productPrice, materialRange, priceBillOfMaterials, pricePackage, eligibleOffer, isCurrent } = await import("../src/lib/solar-catalog/pricing.ts");
+const { productPrice, materialRange, priceBillOfMaterials, pricePackage, eligibleOffer, isCurrent, capacityPriceBenchmark } = await import("../src/lib/solar-catalog/pricing.ts");
 const { loadModel, validateInputs, calculateSolar, checkInverter, checkBattery, batteryQuantity, pvConfiguration, checkPortable, monthlyFuelCost, parseNumber } = await import("../src/lib/solar-calculator/solar-calculations.ts");
 const { DEFAULT_ASSUMPTIONS: a, suggestAppliance, APPLIANCES } = await import("../src/lib/solar-calculator/solar-config.ts");
 const { SIZING_POLICY, estimatedAcEnergy, runtimeHours, startingEstimate, systemEnergy } = await import("../src/lib/solar-calculator/sizing-policy.ts");
@@ -208,6 +208,23 @@ test("price reconciliation retains distinct supplier endpoints and applies Picon
   const c=fixture();c.offers=[secondary,primary];
   const customer=productPrice(c,o.productId,now);
   assert.deepEqual({low:customer.low,high:customer.high},{low:2040000,high:2310000});
+});
+test("capacity benchmarks use current observations first, then dated verified history", () => {
+  const catalog=fixture(),offer=catalog.offers[0];
+  catalog.offers=[{...offer,retrievedAt:"2026-11-01T00:00:00Z"}];
+  const historical=capacityPriceBenchmark(catalog,"inverter",now);
+  assert.equal(historical.historical,true);
+  assert.equal(historical.evidence[0].model,catalog.products[0].model);
+  assert.equal(historical.evidence[0].currency,"NGN");
+  assert.equal(historical.evidence[0].source,offer.url);
+  assert.equal(historical.evidence[0].observedAt,"2026-11-01T00:00:00Z");
+  catalog.offers.push({...offer,id:"current-test",supplierProductId:"current-test",url:`${offer.url}?current=1`,retrievedAt:now.toISOString()});
+  const current=capacityPriceBenchmark(catalog,"inverter",now);
+  assert.equal(current.historical,false);
+  assert.equal(current.evidence.length,1);
+  assert.equal(current.evidence[0].observedAt,now.toISOString());
+  catalog.offers=catalog.offers.map((item)=>({...item,identity:"unmapped"}));
+  assert.equal(capacityPriceBenchmark(catalog,"inverter",now),null);
 });
 test("prices exclude stock, stale, unverified, used, missing and conflicting exact variants", () => {
   const o=fixture().offers[0];

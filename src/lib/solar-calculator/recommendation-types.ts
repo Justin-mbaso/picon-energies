@@ -10,6 +10,9 @@ export type CustomerOption = {
   price: { low: number; high: number; referenceDate: string } | null;
   priceMethod?: "exact_model_observations" | "capacity_market_benchmark";
   priceNote?: string;
+  priceMissing?: string[];
+  priceHistoricalNotice?: string;
+  priceEvidence?: { role: "inverter" | "battery" | "panel"; model: string; supplier: string; source: string; observedAt: string; currency: "NGN"; valueNgn: number }[];
   specifications: { label: string; value: string }[];
   solarCharging?: { maxW: number; minV: number; maxV: number; maxA: number };
   equipment?: { role: "unit" | "inverter" | "battery" | "panel" | "required_equipment"; manufacturer: string; model: string; quantity: number; capacity?: string; unitPrice: { low: number; high: number } | null; linePrice: { low: number; high: number } | null }[];

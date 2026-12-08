@@ -122,6 +122,7 @@ test("the screenshot-scale demand receives a priced custom system and renders th
   assert.equal(plan.options.length, 1);
   assert.equal(plan.options[0].id,"custom-sized-system");
   assert.ok(plan.options[0].price.low>0);
+  assert.doesNotMatch(plan.options[0].priceNote,/Historical indicative/);
   assert.equal(diagnostics.some(({ id }) => /^(portable|compact|full)-\d/.test(id)),false,"legacy assembled configurations are not evaluated as current candidates");
   assert.equal(plan.options[0].id,"custom-sized-system");
 
@@ -135,4 +136,38 @@ test("the screenshot-scale demand receives a priced custom system and renders th
   assert.doesNotMatch(markup, /Let’s find the right fit together/);
   assert.match(markup, /Request a Solar Assessment/);
   assert.doesNotMatch(markup, /No current system recommendation matches/);
+});
+
+test("older verified observations produce a dated indicative equipment range", () => {
+  const later=new Date("2026-12-04T00:00:00Z");
+  const request={loads:[{id:"combined",name:"Measured combined load",quantity:1,watts:3280,hours:24080/3280,startingW:3280}],assumptions:{...DEFAULT_ASSUMPTIONS,backupHours:6},solarCharging:false};
+  const {customer:plan}=recommendSystems(integratedCatalog,integratedConfigurations,request,later);
+  const option=plan.options[0];
+  assert.equal(option.id,"custom-sized-system");
+  assert.ok(option.price.low>0 && option.price.high>=option.price.low);
+  assert.deepEqual(option.priceMissing,[]);
+  assert.match(option.priceHistoricalNotice,/Historical indicative prices: inverter .*battery storage .*solar panels/);
+  assert.ok(option.priceEvidence.every((item)=>item.currency==="NGN" && item.model && item.source.startsWith("https://") && Date.parse(item.observedAt)<later.getTime()-7*86400000));
+  const markup=renderToStaticMarkup(React.createElement(SystemResults,{plan,selectedId:null,onSelect:()=>{},assessmentHref:"/contact?intent=solar-assessment"}));
+  assert.match(markup,/Historical indicative prices:/);
+  assert.match(markup,/Supplier listing/);
+  assert.doesNotMatch(markup,/Confirmed after assessment/);
+});
+
+test("missing one or all equipment price categories never creates an incomplete total", () => {
+  const later=new Date("2026-12-04T00:00:00Z");
+  const request={loads:[{id:"combined",name:"Measured combined load",quantity:1,watts:3280,hours:24080/3280,startingW:3280}],assumptions:{...DEFAULT_ASSUMPTIONS,backupHours:6},solarCharging:false};
+  const equipmentKind=new Map(integratedCatalog.products.map((product)=>[product.id,product.kind]));
+  const withoutPanels={...integratedCatalog,offers:integratedCatalog.offers.filter((offer)=>equipmentKind.get(offer.productId)!=="panel")};
+  const oneMissing=recommendSystems(withoutPanels,integratedConfigurations,request,later).customer;
+  assert.equal(oneMissing.options[0].price,null);
+  assert.deepEqual(oneMissing.options[0].priceMissing,["solar panels"]);
+  const oneMarkup=renderToStaticMarkup(React.createElement(SystemResults,{plan:oneMissing,selectedId:null,onSelect:()=>{},assessmentHref:"/contact"}));
+  assert.match(oneMarkup,/Indicative price unavailable/);
+  assert.match(oneMarkup,/Missing verified price: solar panels/);
+  assert.match(oneMarkup,/Other component prices are not presented as a complete system price/);
+  const withoutEquipment={...integratedCatalog,offers:integratedCatalog.offers.filter((offer)=>!["inverter","battery","panel"].includes(equipmentKind.get(offer.productId)))};
+  const allMissing=recommendSystems(withoutEquipment,integratedConfigurations,request,later).customer.options[0];
+  assert.equal(allMissing.price,null);
+  assert.deepEqual(allMissing.priceMissing,["inverter","battery storage","solar panels"]);
 });

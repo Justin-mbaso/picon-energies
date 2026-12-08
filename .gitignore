@@ -34,9 +34,8 @@ yarn-error.log*
 .env*
 !.env.example
 
-# vercel
-.vercel
-
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Local Studio credentials and runtime output remain covered by .env* and build rules above.

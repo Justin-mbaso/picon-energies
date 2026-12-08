@@ -35,6 +35,11 @@ export function Header() {
                 </Link>
               </li>
               <li>
+                <Link className="navigation-link" href="/insights">
+                  Insights
+                </Link>
+              </li>
+              <li>
                 <Link className="navigation-link" href="/#contact-frame">
                   Contact
                 </Link>

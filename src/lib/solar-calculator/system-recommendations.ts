@@ -131,6 +131,11 @@ function customSizedOption(c:Catalog,m:ReturnType<typeof loadModel>,now:Date,sur
     line("battery",`${number(batteryModuleWh/1000)} kWh / 48V-class module`,batteryCount,batteryModuleWh,battery),
     line("panel",`${number(panelModuleW)} W module equivalent`,panelCount,panelModuleW,panel),
   ];
+  const roleNames={inverter:"inverter",battery:"battery storage",panel:"solar panels"};
+  const priceMissing=equipment.filter((item)=>item.linePrice===null).map((item)=>roleNames[item.role]);
+  const benchmarks=([ ["inverter",inverter], ["battery",battery], ["panel",panel] ] as const);
+  const priceEvidence=benchmarks.flatMap(([role,benchmark])=>benchmark?.evidence.map((item)=>({role,...item}))??[]);
+  const historical=benchmarks.filter(([,benchmark])=>benchmark?.historical).map(([role,benchmark])=>`${roleNames[role]} (${benchmark!.referenceDate})`);
   const priced=equipment.every((item)=>item.linePrice!==null);
   const supplierTotal=priced?supplierLines.reduce((sum,item)=>({low:sum.low+item.low,high:sum.high+item.high}),{low:0,high:0}):null;
   const total=supplierTotal?applyPiconMarkup(supplierTotal):null;
@@ -150,7 +155,7 @@ function customSizedOption(c:Catalog,m:ReturnType<typeof loadModel>,now:Date,sur
     {label:"Starting current screen",value:requiredStartingCurrentA===null?"Appliance starting demand is unknown; confirm before equipment selection":`About ${number(requiredStartingCurrentA)} A at the 48V planning reference for the screened starting load`},
     {label:"PV array capacity required",value:`${number(m.pvW/1000)} kWp; ${number(pvW/1000)} kWp ${panel?"module-price equivalent":"planning capacity"}`},
     {label:"PV electrical design",value:"Panel strings, temperature-adjusted voltage and MPPT allocation are set during technical assessment"},
-    {label:"Equipment estimate scope",value:"Capacity-based core equipment benchmarks where fresh comparable listings exist. Protection, mounting, cabling, other balance-of-system equipment and installation are confirmed after site design."},
+    {label:"Equipment estimate scope",value:"Capacity-based core equipment benchmarks where verified comparable listings exist. Protection, mounting, cabling, other balance-of-system equipment and installation are confirmed after site design."},
     {label:"Sizing policy",value:SIZING_POLICY.id},
   ];
   return {id:"custom-sized-system",category:"full",title:"Custom-Sized Full Solar System",
@@ -159,7 +164,9 @@ function customSizedOption(c:Catalog,m:ReturnType<typeof loadModel>,now:Date,sur
     runtimeNote:"Preliminary sizing estimate. Picon confirms the final equipment arrangement and project cost during the technical and site assessment.",
     price:safeTotal===null?null:{...safeTotal,referenceDate},
     priceMethod:"capacity_market_benchmark",
-    priceNote:safeTotal===null?"No current price benchmark is available for every required core equipment class. No historical price is used; Picon will confirm pricing during the assessment.":`Preliminary core-equipment estimate from current, seven-day supplier price observations matched by equipment class, with Picon's 2% low-end and 5% high-end markup applied once. It does not claim that the benchmark products form a compatible package. Balance-of-system components and installation are confirmed during Picon’s technical/site assessment.`,
+    priceMissing,priceEvidence,
+    priceHistoricalNotice:historical.length ? `Historical indicative prices: ${historical.join(", ")}. These observations are not current supplier quotes.` : undefined,
+    priceNote:safeTotal===null?`No complete equipment estimate is available: verified price evidence is missing for ${priceMissing.join(", ")}. Other component prices are not presented as a complete system price.`:`${historical.length ? `Historical indicative benchmark for ${historical.join(", ")}; these are dated observations, not current quotes or availability checks.` : "Current supplier price observations matched by equipment class."} Picon's 2% low-end and 5% high-end markup is applied once. This estimate does not claim that the benchmark products form a compatible package. Balance-of-system components and installation are confirmed during Picon’s technical/site assessment.`,
     specifications,equipment};
 }
 export function recommendSystems(c:Catalog,configurationCatalog:ConfigurationCatalog,request:CalculatorRequest,now=new Date()) {
@@ -254,7 +261,11 @@ export function recommendSystems(c:Catalog,configurationCatalog:ConfigurationCat
     } : null;
     const customerRange=rawPrice&&applyPiconMarkup(rawPrice);
     const price=rawPrice&&customerRange?{...rawPrice,...customerRange}:null;
-    if(!price) stages.pricing=missing("No verified exact-model supplier price observation is available for every listed component.");
+    const priceMissing=priceLines.filter((line)=>!line.price).map((line)=>{
+      const role=parts.find((part)=>part.productId===line.productId)?.role??"required_equipment";
+      return {unit:"power system",inverter:"inverter",battery:"battery storage",panel:"solar panels",required_equipment:"required equipment"}[role];
+    });
+    if(!price) stages.pricing=missing(`No current verified exact-model supplier price observation is available for ${priceMissing.join(", ")}.`);
     d.priceRefreshDue=partOffers.some((offers)=>offers.some((o)=>priceFreshness(o,now)==="refresh_due"));
     const availableNow=stages.availability.status==="passed";
     const eligible=d.technicalCompatible && availableNow && powerW!==null && acWh!==null;
@@ -274,13 +285,13 @@ export function recommendSystems(c:Catalog,configurationCatalog:ConfigurationCat
       const capacity=p.kind==="portable" || p.kind==="compact" ? [p.specs.nominalWh!=null ? `${number(p.specs.nominalWh)} Wh` : null,p.specs.continuousW!=null ? `${number(p.specs.continuousW)} W output` : null].filter(Boolean).join(" · ") : p.kind==="inverter" ? p.specs.continuousW!=null ? `${number(p.specs.continuousW)} W continuous output` : undefined : p.kind==="battery" ? p.specs.nominalWh!=null ? `${number(p.specs.nominalWh)} Wh nominal storage` : undefined : p.specs.watts!=null ? `${number(p.specs.watts)} W per panel` : undefined;
       return [{role:part.role,manufacturer:p.manufacturer,model:p.model,quantity:part.quantity,capacity,unitPrice,linePrice}];
     });
-    const priceNote=price?`Based on the lowest and highest current exact-model supplier observations within seven days. Picon's 2% low-end and 5% high-end pricing adjustment is applied once. Latest observation: ${referenceDate}. Final supplier availability and project pricing are confirmed during assessment.`:undefined;
-    const runtimeAlternative:CustomerOption={id:config.id,category:config.category,title:titles[config.category],description:descriptions[config.category],distinction:"This lower-cost option does not meet your selected backup energy requirement.",bestFit:false,meetsRequirements:false,runtimeNote:`Does not meet the requested ${(m.backupWh/1000).toFixed(2)} kWh backup energy. Estimated runtime is about ${runtime?number(runtime):"an undetermined period"} hours at your selected average backup load.`,price:price ? {low:price.low,high:price.high,referenceDate} : null,priceMethod:"exact_model_observations",priceNote,specifications:specs,equipment,solarCharging:solarChargingInfo};
+    const priceNote=price?`Based on the lowest and highest current exact-model supplier observations within seven days. Picon's 2% low-end and 5% high-end pricing adjustment is applied once. Latest observation: ${referenceDate}. Final supplier availability and project pricing are confirmed during assessment.`:`No complete equipment estimate is available: current verified price evidence is missing for ${priceMissing.join(", ")}.`;
+    const runtimeAlternative:CustomerOption={id:config.id,category:config.category,title:titles[config.category],description:descriptions[config.category],distinction:"This lower-cost option does not meet your selected backup energy requirement.",bestFit:false,meetsRequirements:false,runtimeNote:`Does not meet the requested ${(m.backupWh/1000).toFixed(2)} kWh backup energy. Estimated runtime is about ${runtime?number(runtime):"an undetermined period"} hours at your selected average backup load.`,price:price ? {low:price.low,high:price.high,referenceDate} : null,priceMethod:"exact_model_observations",priceNote,priceMissing,specifications:specs,equipment,solarCharging:solarChargingInfo};
     if(shortRuntimeOnly) { if(price) shortRuntimeAlternatives.push(runtimeAlternative); continue; }
     const option:CustomerOption={...runtimeAlternative,distinction:"The closest balance of output, backup energy and equipment cost for your use.",bestFit:false,meetsRequirements:true,runtimeNote:"Runtime is an estimate and varies with your load, temperature and battery condition."};
     suitable.push({option,powerW,energyWh:acWh,score:0,diagnostic:d});
   }
-  if(!suitable.length){const custom=customSizedOption(c,m,now,request.assumptions.surgeSeconds);suitable.push({option:custom,powerW:m.minimumInverterW,energyWh:m.backupWh,score:0,diagnostic:{id:custom.id,category:"full",classification:"ESTIMATED",energy:null,sizing:{policyId:SIZING_POLICY.id,requiredContinuousW:m.minimumInverterW,requiredVA:m.minimumVA,requiredStartingW:m.startingW,requiredStartingVA:m.startingVA,starting:m.startingEvidence,runtimeHours:null},stages:{identity:passed(),availability:{status:"not_applicable",reasons:[]},technical:{status:"insufficient_information",reasons:["Custom equipment class requires final engineering selection."]},compatibility:{status:"insufficient_information",reasons:["No exact product pairing or PV string is claimed for this custom class."]},pricing:custom.price?passed():missing("One or more current comparable equipment prices are unavailable.") ,recommendation:passed()},technicalCompatible:false,priceRefreshDue:false,rankingScore:null}});}
+  if(!suitable.length){const custom=customSizedOption(c,m,now,request.assumptions.surgeSeconds);suitable.push({option:custom,powerW:m.minimumInverterW,energyWh:m.backupWh,score:0,diagnostic:{id:custom.id,category:"full",classification:"ESTIMATED",energy:null,sizing:{policyId:SIZING_POLICY.id,requiredContinuousW:m.minimumInverterW,requiredVA:m.minimumVA,requiredStartingW:m.startingW,requiredStartingVA:m.startingVA,starting:m.startingEvidence,runtimeHours:null},stages:{identity:passed(),availability:{status:"not_applicable",reasons:[]},technical:{status:"insufficient_information",reasons:["Custom equipment class requires final engineering selection."]},compatibility:{status:"insufficient_information",reasons:["No exact product pairing or PV string is claimed for this custom class."]},pricing:custom.price?passed():missing(`No verified comparable equipment price is available for ${custom.priceMissing?.join(", ")}.`) ,recommendation:passed()},technicalCompatible:false,priceRefreshDue:false,rankingScore:null}});}
   for(const s of suitable) {
     // Compatibility gates have already removed unsuitable real systems. Among
     // qualifying systems, put total estimated equipment cost first and use
