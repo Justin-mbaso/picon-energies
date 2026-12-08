@@ -10,8 +10,8 @@ tags:
   - solar backup
   - power outages
   - Nigerian homes
-coverImage: /uploads/insights/solar-backup-during-outage-nigeria.png
-imageAlt: Illustration of a Nigerian home with rooftop solar panels and a sheltered battery during an evening power outage
+coverImage: /uploads/insights/solar-home-rooftop-eastern-nigeria.webp
+imageAlt: Rooftop solar panels on a home in eastern Nigeria, photographed in daylight
 publishedDate: '2026-12-08T00:00:00+01:00'
 updatedDate: '2026-12-08T00:00:00+01:00'
 seoTitle: Will Solar Panels Work During a Power Outage in Nigeria?
@@ -59,6 +59,8 @@ Also ask how the design behaves after sunset, after an extended cloudy period an
 ## The practical answer
 
 Solar panels can be part of reliable home backup, but rooftop panels alone do not guarantee power during an outage. Confirm the backup mode, grid isolation, supported circuits, power capacity and stored energy before buying equipment. Picon can use your appliance list and outage priorities to develop a site-specific design and explain what the proposed system will actually keep running.
+
+Use the [Picon Solar Calculator](/solar-calculator) to organise your appliance and backup requirements, then [request an assessment](/contact) to check the proposed arrangement at your site. For the sizing steps behind that discussion, read [how to size a home solar and battery system](/insights/size-solar-battery-system-nigerian-home).
 
 ## Sources
 
