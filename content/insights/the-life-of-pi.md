@@ -4,7 +4,7 @@ slug: the-life-of-pi
 excerpt: Let's Go
 category: content/insight-categories/energy-storage.json
 author: Picon Editorial Team
-status: Published
+status: Draft
 featured: false
 tags: []
 coverImage: /uploads/insights/5861636b-fd9e-4cb9-be9c-dd389d57cd0f.png
