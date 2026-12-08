@@ -1,5 +1,6 @@
 export type SyncStage =
   | "session"
+  | "private_key_parse"
   | "jwt_sign"
   | "installation_token"
   | "branch_ref"
@@ -16,9 +17,10 @@ export function syncFailureDiagnostic(error: unknown, stage: SyncStage, requestI
     : error instanceof TypeError ? "TypeError"
     : error instanceof Error ? "Error" : "NonError";
   const category = handled && error.status === 503 ? "configuration"
-    : stage === "jwt_sign" ? "crypto"
+    : stage === "private_key_parse" || stage === "jwt_sign" ? "crypto"
     : error instanceof SyntaxError ? "invalid_data"
     : handled ? "handled"
     : "unexpected";
-  return { requestId, stage, errorClass, category };
+  const nodeCode = error instanceof Error && "code" in error && typeof error.code === "string" && /^ERR_[A-Z0-9_]{1,80}$/.test(error.code) ? error.code : undefined;
+  return { requestId, stage, errorClass, category, ...(nodeCode && { nodeCode }) };
 }
