@@ -2,6 +2,7 @@ import "server-only";
 import { createSign, randomUUID } from "node:crypto";
 import { articleFromBlob, parseArticle, serializeArticle, validArticlePath, validateArticle, type StudioArticle } from "./article";
 import { articleVersionError, imageExtension, validImageBytes } from "./policies";
+import type { SyncStage } from "./sync-diagnostics";
 export { imageExtension } from "./policies";
 
 const owner = "Justin-mbaso";
@@ -23,10 +24,13 @@ function jwt() {
   const signer = createSign("RSA-SHA256"); signer.update(input); signer.end();
   return `${input}.${signer.sign(key).toString("base64url")}`;
 }
-export async function installationToken() {
+export async function installationToken(markStage?: (stage: SyncStage) => void) {
+  markStage?.("jwt_sign");
   if (!githubConfigured()) throw new StudioError("github_not_configured", 503);
+  const appJwt = jwt();
+  markStage?.("installation_token");
   const response = await fetch(`https://api.github.com/app/installations/${process.env.GITHUB_APP_INSTALLATION_ID}/access_tokens`, {
-    method: "POST", headers: { Authorization: `Bearer ${jwt()}`, Accept: "application/vnd.github+json", "User-Agent": "Picon-Content-Studio", "X-GitHub-Api-Version": "2022-11-28" },
+    method: "POST", headers: { Authorization: `Bearer ${appJwt}`, Accept: "application/vnd.github+json", "User-Agent": "Picon-Content-Studio", "X-GitHub-Api-Version": "2022-11-28" },
     body: JSON.stringify({ repositories: [repo], permissions: { contents: "write" } }), cache: "no-store",
   });
   if (!response.ok) throw new StudioError("github_auth_failed", 502);
@@ -47,9 +51,12 @@ async function directory(token: string, path: string): Promise<Content[]> {
   try { const data = await github<Content[]>(token, `/contents/${path}?ref=${encodeURIComponent(contentBranch())}`); return Array.isArray(data) ? data : []; }
   catch (error) { if (error instanceof StudioError && error.status === 404) return []; throw error; }
 }
-export async function listContent(token: string) {
+export async function listContent(token: string, markStage?: (stage: SyncStage) => void) {
+  markStage?.("branch_ref");
   const commitSha = await branchHead(token);
+  markStage?.("commit");
   const commit = await github<{ tree: { sha: string } }>(token, `/git/commits/${commitSha}`);
+  markStage?.("tree");
   const snapshot = await github<{ truncated: boolean; tree: { path: string; sha: string; type: string }[] }>(token, `/git/trees/${commit.tree.sha}?recursive=1`);
   if (snapshot.truncated) throw new StudioError("github_tree_truncated", 502);
   const files = snapshot.tree.filter((item) => item.type === "blob");
@@ -60,8 +67,11 @@ export async function listContent(token: string) {
   };
   const articleFiles = files.filter((file) => /^content\/insights\/.+\.mdx?$/.test(file.path));
   const categoryFiles = files.filter((file) => /^content\/insight-categories\/[^/]+\.json$/.test(file.path));
+  markStage?.("article_blobs");
   const articles = (await Promise.all(articleFiles.map(async (file) => articleFromBlob(file.path, await readBlob(file.sha), file.sha)))).filter((article) => article !== null);
+  markStage?.("category_blobs");
   const categories = await Promise.all(categoryFiles.map(async (file) => JSON.parse(await readBlob(file.sha)) as { slug: string; name: string }));
+  markStage?.("response_assembly");
   const media = files.filter((file) => /^public\/uploads\/insights\/[^/]+\.(png|jpe?g|webp|gif)$/i.test(file.path)).map((file) => `/${file.path.replace(/^public\//, "")}`);
   return { articles, categories, media, branch: contentBranch(), commitSha, synchronizedAt: new Date().toISOString() };
 }
