@@ -13,8 +13,8 @@ tags:
 coverImage: /uploads/insights/lead-acid-backup-battery-bank.webp
 imageAlt: A bank of lead-acid batteries used for emergency power at a base station, photographed outside Nigeria
 publishedDate: '2026-12-08T00:00:00+01:00'
-updatedDate: '2026-12-08T00:00:00+01:00'
-seoTitle: Lithium vs Lead-Acid Solar Batteries in Nigeria | Picon Energies
+updatedDate: '2026-12-09T00:00:00+01:00'
+seoTitle: Lithium vs Lead-Acid Solar Batteries in Nigeria
 seoDescription: A practical Nigerian buyer's guide to LFP, AGM, gel and flooded lead-acid backup batteries, including usable capacity, charging, safety and warranty questions.
 ---
 
@@ -50,11 +50,11 @@ Protection is part of the system, not an optional accessory: correctly rated cab
 
 In October 2026, Nigeria's Federal Ministry of Information [announced a 16-member inter-agency committee](https://fmino.gov.ng/fg-moves-to-tighten-solar-energy-safety-standards-as-udeh-inaugurates-inter-agency-committee/) to develop a regulatory framework and safety standards for lithium battery solar systems. That announcement describes **standards development**, not a newly enacted nationwide battery standard. Buyers should still demand documented product compliance and a competent installation rather than relying on an anticipated rule.
 
-## What to ask before accepting a quotation
+## Compare the complete battery proposal
 
 Request the exact make and model; nominal **and usable** kWh; continuous and peak output; allowed DoD; cycle-test conditions; charge/discharge current; operating temperature; inverter compatibility; BMS and protection arrangement; warranty exclusions; and a local support and end-of-life plan. Ask the designer to show how the battery meets your **measured** backup load and duration, and how it will be recharged during a typical week.
 
-LFP can be attractive for frequent cycling and a compact installation, while a correctly specified lead-acid system can still suit some budgets and operating patterns. Decide from the whole-life service you need, not chemistry or upfront price alone. [Plan your load with Picon's Solar Calculator](/solar-calculator), then [request a site assessment](/contact) for the final battery and protection design. For the arithmetic behind a backup estimate, see [our home solar sizing guide](/insights/size-solar-battery-system-nigerian-home).
+LFP can be attractive for frequent cycling and a compact installation, while a correctly specified lead-acid system can still suit some budgets and operating patterns. Decide from the whole-life service you need, not chemistry or upfront price alone. [Request a site assessment](/contact) for the final battery and protection design. You can first [plan your load with Picon's Solar Calculator](/solar-calculator). For the arithmetic behind a backup estimate, see [our home solar sizing guide](/insights/size-solar-battery-system-nigerian-home).
 
 ## Sources and further reading
 

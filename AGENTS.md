@@ -18,3 +18,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 - **Assets:** Real brand assets and photography are not yet available. Use neutral, clearly temporary placeholders and structure components so genuine assets can replace them without a redesign. Do not use stock-like imagery or fabricate logos, product screens, or project visuals.
 - **Accessibility:** Use semantic landmarks, descriptive link names, visible keyboard focus, sufficient contrast, and reduced-motion support. Interactive controls must work by keyboard and expose their purpose to assistive technology.
 - **Responsive design:** Build mobile-first. Check narrow and wide layouts; prevent overflow, overlap, and text clipping.
+
+## Picon Insights editorial work
+
+Whenever Codex writes, edits, rewrites, proofreads or reviews Picon Insights content, it must read and follow docs/editorial-guidelines.md. Apply its three-stage editorial, technical and SEO review before publication. Preserve test drafts and existing URLs, status and attribution.
