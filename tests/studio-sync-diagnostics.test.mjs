@@ -33,11 +33,23 @@ test("the authenticated GET path marks each read stage and keeps POST diagnostic
   const route = readFileSync(new URL("../src/app/api/studio/content/route.ts", import.meta.url), "utf8");
   const github = readFileSync(new URL("../src/lib/studio/github.ts", import.meta.url), "utf8");
   assert.match(route, /if \(!await currentEditor\(\)\) return NextResponse\.json\(\{ error: "unauthorized" \}/);
-  assert.match(route, /authenticated \? \{ requestId, stage \} : undefined/);
+  assert.match(route, /authenticated \? \{ requestId, stage,/);
   assert.match(route, /const listing = await listContent\(token, markStage\)/);
   assert.match(route, /markStage\("response_assembly"\)/);
   assert.match(route, /catch \(error\) \{ return failure\(error\); \}/);
   for (const stage of ["jwt_sign", "installation_token", "branch_ref", "commit", "tree", "article_blobs", "category_blobs"]) {
     assert.match(github, new RegExp(`markStage\\?\\.\\("${stage}"\\)`));
   }
+});
+
+test("authenticated sync diagnostics allowlist key format and Node code", () => {
+  const failure = Object.assign(new Error("secret key material"), { keyFormat: "invalid_key_material", nodeCode: "ERR_OSSL_UNSUPPORTED" });
+  const diagnostic = syncFailureDiagnostic(failure, "private_key_parse", "request-7");
+  assert.equal(diagnostic.keyFormat, "invalid_key_material");
+  assert.equal(diagnostic.nodeCode, "ERR_OSSL_UNSUPPORTED");
+  assert.doesNotMatch(JSON.stringify(diagnostic), /secret key material/);
+  const unsafe = Object.assign(new Error("secret"), { keyFormat: "secret-value", nodeCode: "secret-value" });
+  const rejected = syncFailureDiagnostic(unsafe, "private_key_parse", "request-8");
+  assert.equal("keyFormat" in rejected, false);
+  assert.equal("nodeCode" in rejected, false);
 });

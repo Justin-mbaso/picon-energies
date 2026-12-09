@@ -6,7 +6,7 @@ import { type StudioArticle } from "@/lib/studio/article";
 import { syncFailureDiagnostic, type SyncStage } from "@/lib/studio/sync-diagnostics";
 export const runtime = "nodejs";
 const privateHeaders = { "Cache-Control": "no-store" };
-function failure(error: unknown, diagnostic?: { requestId: string; stage: SyncStage }) {
+function failure(error: unknown, diagnostic?: { requestId: string; stage: SyncStage; nodeCode?: string; keyFormat?: string }) {
   const code = error instanceof StudioError ? error.code : error instanceof Error && /^[a-z_]+$/.test(error.message) ? error.message : "studio_request_failed";
   const status = error instanceof StudioError ? error.status : ["article_invalid", "category_invalid", "publication_date_invalid", "image_invalid", "image_alt_required", "article_too_large"].includes(code) ? 400 : 500;
   return NextResponse.json({ error: code, ...(diagnostic && { diagnostic }) }, { status, headers: privateHeaders });
@@ -32,8 +32,9 @@ export async function GET(request: Request) {
     markStage("response_assembly");
     return NextResponse.json(listing, { headers: privateHeaders });
   } catch (error) {
-    console.error("studio_content_sync_failed", syncFailureDiagnostic(error, stage, requestId));
-    return failure(error, authenticated ? { requestId, stage } : undefined);
+    const diagnostic = syncFailureDiagnostic(error, stage, requestId);
+    console.error("studio_content_sync_failed", diagnostic);
+    return failure(error, authenticated ? { requestId, stage, ...(diagnostic.nodeCode && { nodeCode: diagnostic.nodeCode }), ...(diagnostic.keyFormat && { keyFormat: diagnostic.keyFormat }) } : undefined);
   }
 }
 export async function POST(request: Request) {

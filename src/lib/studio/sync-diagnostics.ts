@@ -21,6 +21,9 @@ export function syncFailureDiagnostic(error: unknown, stage: SyncStage, requestI
     : error instanceof SyntaxError ? "invalid_data"
     : handled ? "handled"
     : "unexpected";
-  const nodeCode = error instanceof Error && "code" in error && typeof error.code === "string" && /^ERR_[A-Z0-9_]{1,80}$/.test(error.code) ? error.code : undefined;
-  return { requestId, stage, errorClass, category, ...(nodeCode && { nodeCode }) };
+  const rawCode = error instanceof Error && "nodeCode" in error ? error.nodeCode : error instanceof Error && "code" in error ? error.code : undefined;
+  const nodeCode = typeof rawCode === "string" && /^ERR_[A-Z0-9_]{1,80}$/.test(rawCode) ? rawCode : undefined;
+  const rawFormat = error instanceof Error && "keyFormat" in error ? error.keyFormat : undefined;
+  const keyFormat = typeof rawFormat === "string" && ["empty", "encrypted", "unsupported_format", "truncated", "invalid_key_material", "non_rsa"].includes(rawFormat) ? rawFormat : undefined;
+  return { requestId, stage, errorClass, category, ...(nodeCode && { nodeCode }), ...(keyFormat && { keyFormat }) };
 }
