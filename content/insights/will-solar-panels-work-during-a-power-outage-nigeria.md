@@ -13,7 +13,7 @@ tags:
 coverImage: /uploads/insights/solar-home-rooftop-eastern-nigeria.webp
 imageAlt: Rooftop solar panels on a home in eastern Nigeria, photographed in daylight
 publishedDate: '2026-12-08T00:00:00+01:00'
-updatedDate: '2026-12-08T00:00:00+01:00'
+updatedDate: '2026-12-09T00:00:00+01:00'
 seoTitle: Will Solar Panels Work During a Power Outage in Nigeria?
 seoDescription: Understand why rooftop panels may shut down during a grid outage and what a properly designed solar backup system needs to keep essential home circuits on.
 ---
@@ -56,11 +56,11 @@ Before agreeing to an installation, ask the designer to show which circuits will
 
 Also ask how the design behaves after sunset, after an extended cloudy period and when a large appliance starts. A site assessment should check the existing electrical installation, available roof area, shading and the chosen equipment's documentation. These checks turn a general promise of “solar backup” into a specific service you can evaluate.
 
-## The practical answer
+## Confirm backup capability before buying
 
 Solar panels can be part of reliable home backup, but rooftop panels alone do not guarantee power during an outage. Confirm the backup mode, grid isolation, supported circuits, power capacity and stored energy before buying equipment. Picon can use your appliance list and outage priorities to develop a site-specific design and explain what the proposed system will actually keep running.
 
-Use the [Picon Solar Calculator](/solar-calculator) to organise your appliance and backup requirements, then [request an assessment](/contact) to check the proposed arrangement at your site. For the sizing steps behind that discussion, read [how to size a home solar and battery system](/insights/size-solar-battery-system-nigerian-home).
+Use the [Picon Solar Calculator](/solar-calculator) to organise your appliance and backup requirements. Then [request a solar assessment](/contact) to verify the design at your site. For the sizing steps behind that discussion, read [how to size a home solar and battery system](/insights/size-solar-battery-system-nigerian-home).
 
 ## Sources
 

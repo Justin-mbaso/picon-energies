@@ -13,9 +13,9 @@ tags:
 coverImage: /uploads/insights/solar-installation-onitsha-nigeria.webp
 imageAlt: Workers preparing solar panels and equipment at a home in Onitsha, Nigeria
 publishedDate: '2026-12-08T00:00:00+01:00'
-updatedDate: '2026-12-08T00:00:00+01:00'
+updatedDate: '2026-12-09T00:00:00+01:00'
 seoTitle: How to Size Solar Panels and Batteries for a Nigerian Home
-seoDescription: A practical guide to estimating home energy use, battery capacity, solar array size and inverter power for a Nigerian home.
+seoDescription: Learn how to size solar panels, battery storage and inverter power for a Nigerian home using appliance loads, backup hours and local solar data.
 ---
 
 A solar system that looks large on paper can still disappoint if its battery runs out before morning or its inverter trips when the fridge and pump start together. The way to avoid that mismatch is to size each part against the job it must do: the energy your home uses, the hours you need backup, the solar resource at your location and the appliances that may run at the same time.
@@ -88,15 +88,15 @@ This check catches common mismatches: enough panels but too little storage, a la
 
 If the grid is available for part of the day, decide whether it may recharge the battery, run the loads directly, or both. That choice changes the energy balance and the bill. A generator may cover an extended outage or help recharge storage, but the inverter and changeover arrangement must explicitly support that operating mode. Ask the designer to document source priority, charging limits, generator loading, fuel use and what happens when either source returns. Never assume that connecting a generator to an inverter input is safe without checking the exact equipment manuals and site wiring.
 
-Try the [Picon Solar Calculator](/solar-calculator) with your own appliance list and selected backup duration. Its results are preliminary; [request a site assessment](/contact) before purchasing equipment. If keeping power through a grid outage is your main goal, read [what solar panels need to work during an outage](/insights/will-solar-panels-work-during-a-power-outage-nigeria).
+If keeping power through a grid outage is your main goal, read [what solar panels need to work during an outage](/insights/will-solar-panels-work-during-a-power-outage-nigeria).
 
 ## What to ask an installer to show you
 
 Ask for the appliance and hourly-load assumptions, the local solar-data source and design month, the battery's nominal and usable energy, the inverter's continuous and surge ratings, and the estimated energy balance for both ordinary and outage days. Request the equipment datasheets, protection and earthing design, battery operating and temperature requirements, warranty conditions, and a commissioning plan. Confirm that the proposed equipment works together as a system and that the installer has accounted for your roof and electrical panel.
 
-## Conclusion
+## Size for your loads, then verify the design
 
-Size a solar-plus-battery system from measured loads and the backup service you expect. Calculate battery energy for the loads and hours it must cover, use local monthly solar data to estimate the array, and size inverter power for the appliances that can run or start together. Treat online maps and example calculations as planning inputs, then have a qualified installer verify the final design against the site and equipment specifications.
+Size a solar-plus-battery system from measured loads and the backup service you expect. Calculate battery energy for the loads and hours it must cover, use local monthly solar data to estimate the array, and size inverter power for the appliances that can run or start together. Treat online maps and example calculations as planning inputs. Use the [Picon Solar Calculator](/solar-calculator) to organise your appliance list, then [request a site assessment](/contact) before purchasing equipment so the final design can be checked against the site and equipment specifications.
 
 ## Sources and further reading
 

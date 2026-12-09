@@ -13,8 +13,8 @@ tags:
 coverImage: /uploads/insights/ev-charging-site-lafia-nigeria.webp
 imageAlt: Entrance to an EV charging site under construction in Lafia, Nigeria
 publishedDate: '2026-12-08T00:00:00+01:00'
-updatedDate: '2026-12-08T00:00:00+01:00'
-seoTitle: Planning an EV Charging Site in Nigeria | Picon Energies
+updatedDate: '2026-12-09T00:00:00+01:00'
+seoTitle: Planning an EV Charging Site in Nigeria
 seoDescription: Assess AC or DC chargers, connectors, grid capacity, parking, uptime and commercial demand before buying equipment for a Nigerian EV charging site.
 ---
 
@@ -52,7 +52,7 @@ For a public or shared site, decide how drivers will find it, start a session, s
 
 Before committing capital, compare a small pilot with a staged expansion. The business case should include equipment and installation, grid connection work, electricity and demand charges where applicable, software and payment fees, maintenance, security and expected use. Do not apply an overseas charging tariff or utilisation rate to Nigeria without local evidence. Check current Nigerian electrical, planning and utility requirements with the relevant authorities for the particular site; a policy announcement or infrastructure proposal is not an operating permit.
 
-## Bring these facts to a site assessment
+## Prepare your charging-site brief
 
 - The intended users, vehicle models, connector requirements and parking duration.
 - Expected sessions and kWh per vehicle, including the busiest overlapping period.
@@ -61,7 +61,7 @@ Before committing capital, compare a small pilot with a staged expansion. The bu
 - The role, if any, for solar, storage, generator backup and demand management.
 - A named plan for payment, monitoring, customer support and maintenance.
 
-Picon can use those inputs to scope a charging-infrastructure assessment without claiming a ready-made national network. [Discuss your site with Picon](/contact). If the site also needs resilient building power, see [our guide to hybrid solar for businesses](/insights/hybrid-solar-power-systems-nigerian-businesses).
+Picon can use those inputs to scope a charging-infrastructure assessment. [Discuss your site with Picon](/contact). If the site also needs resilient building power, see [our guide to hybrid solar for businesses](/insights/hybrid-solar-power-systems-nigerian-businesses).
 
 ## Sources and further reading
 
